@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="YOYO Beat" />
+  <meta name="theme-color" content="#090f21" />
+  <link rel="manifest" href="manifest.json" />
+  <title>YOYO Beat Eyes & Headset</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 38%, #1e2f5c 0%, #090f21 58%, #04060d 100%);
+      color: #eef4ff;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(14px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
+      overflow: hidden;
+      user-select: none;
+    }
+    .top-bar {
+      text-align: center;
+      width: 100%;
+      max-width: 360px;
+      z-index: 5;
+      flex-shrink: 0;
+    }
+    .top-bar h1 {
+      font-size: 1rem;
+      letter-spacing: 1px;
+      color: #e0f2fe;
+      text-shadow: 0 0 16px rgba(56, 189, 248, 0.55);
+    }
+    .status {
+      font-size: 0.78rem;
+      color: #93c5fd;
+      margin-top: 4px;
+      min-height: 1.3em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .meter-wrap {
+      width: 220px;
+      height: 7px;
+      background: rgba(255,255,255,0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 7px auto 0;
+      box-shadow: inset 0 0 6px rgba(0,0,0,0.65);
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8, #f472b6);
+      box-shadow: 0 0 14px rgba(129, 140, 248, 0.9);
+      transition: width 0.04s linear;
+    }
+
+    .stage {
+      position: relative;
+      width: 340px;
+      height: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: -14px;
+      flex-shrink: 0;
+      z-index: 4;
+    }
+    .glow-bg {
+      position: absolute;
+      width: 290px;
+      height: 195px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.55), rgba(168, 85, 247, 0.3), rgba(244, 114, 182, 0.18), transparent 72%);
+      filter: blur(15px);
+      pointer-events: none;
+    }
+
+    .avatar-group {
+      position: relative;
+      width: 300px;
+      height: 195px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+    }
+
+    .arm {
+      position: absolute;
+      top: 44px;
+      width: 10px;
+      height: 22px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
+      box-shadow: 0 0 10px rgba(148, 163, 184, 0.55);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .arm.left { left: 52px; transform: rotate(22deg); }
+    .arm.right { right: 52px; transform: rotate(-22deg); }
+
+    .cup {
+      position: absolute;
+      top: 64px;
+      width: 38px;
+      height: 58px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform, box-shadow;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .cup::before {
+      display: none;
+    }
+    .gimbal-lens {
+      width: 16px;
+      height: 34px;
+      border-radius: 999px;
+      background: #141936;
+      border: none;
+      box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.85);
+    }
+    .cup.left {
+      left: 22px;
+      background: linear-gradient(180deg, #38bdf8 0%, #6366f1 55%, #a855f7 100%);
+      border: 2px solid rgba(224, 242, 254, 0.85);
+      box-shadow:
+        0 0 22px rgba(56, 189, 248, 0.85),
+        0 0 38px rgba(139, 92, 246, 0.55);
+      transform: rotate(-14deg);
+    }
+    .cup.right {
+      right: 22px;
+      background: linear-gradient(180deg, #f472b6 0%, #c026d3 55%, #7e22ce 100%);
+      border: 2px solid rgba(252, 231, 243, 0.85);
+      box-shadow:
+        0 0 22px rgba(244, 114, 182, 0.85),
+        0 0 38px rgba(192, 38, 211, 0.55);
+      transform: rotate(14deg);
+    }
+
+    .eyes {
+      display: flex;
+      gap: 28px;
+      align-items: center;
+      justify-content: center;
+      margin-top: 32px;
+      z-index: 4;
+      will-change: transform;
+    }
+    .eye {
+      width: 36px;
+      height: 58px;
+      background: radial-gradient(circle at 38% 30%, #ffffff 0%, #e0f2fe 32%, #38bdf8 70%, #0284c7 100%);
+      border: 2.5px solid #f0f9ff;
+      border-radius: 999px;
+      box-shadow:
+        0 0 26px #38bdf8,
+        0 0 48px rgba(56, 189, 248, 0.95),
+        0 0 76px rgba(129, 140, 248, 0.7);
+      will-change: transform, width, height, border-radius, box-shadow;
+      transition: width 0.08s ease-out, height 0.08s ease-out, border-radius 0.08s ease-out;
+    }
+
+    .note {
+      position: absolute;
+      font-size: 1.55rem;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+      z-index: 5;
+    }
+    .note.n1 { left: 6px; top: 4px; color: #7dd3fc; text-shadow: 0 0 16px #38bdf8, 0 0 32px #0284c7; }
+    .note.n2 { right: 6px; top: 0px; color: #f9a8d4; text-shadow: 0 0 16px #f472b6, 0 0 32px #db2777; }
+    .note.n3 { left: 42px; bottom: -2px; color: #67e8f9; text-shadow: 0 0 16px #22d3ee, 0 0 32px #0891b2; }
+    .note.n4 { right: 42px; bottom: 0px; color: #e879f9; text-shadow: 0 0 16px #e879f9, 0 0 32px #a21caf; }
+
+    .spark {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+      z-index: 4;
+    }
+    .spark.s1 { left: 28px; top: 24px; background: #7dd3fc; box-shadow: 0 0 16px #38bdf8, 0 0 28px #38bdf8; }
+    .spark.s2 { right: 28px; top: 22px; background: #f9a8d4; box-shadow: 0 0 16px #f472b6, 0 0 28px #f472b6; }
+    .spark.s3 { left: 68px; top: 10px; background: #c084fc; box-shadow: 0 0 16px #a855f7, 0 0 28px #a855f7; }
+    .spark.s4 { right: 68px; top: 10px; background: #67e8f9; box-shadow: 0 0 16px #22d3ee, 0 0 28px #22d3ee; }
+
+    .bottom-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 6;
+      flex-shrink: 0;
+    }
+
+    #mountainCanvas {
+      width: 100%;
+      max-width: 420px;
+      height: 118px;
+      pointer-events: none;
+      z-index: 2;
+      margin-bottom: 4px;
+    }
+
+    .time-row {
+      width: 100%;
+      max-width: 280px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 6;
+      flex-shrink: 0;
+      margin-bottom: 8px;
+      order: 2;
+    }
+    .time-label {
+      font-size: 0.74rem;
+      font-variant-numeric: tabular-nums;
+      color: #c4b5fd;
+      min-width: 34px;
+      text-align: center;
+      text-shadow: 0 0 10px rgba(192, 132, 252, 0.5);
+    }
+    .seek-wrap {
+      position: relative;
+      flex: 1;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .seek-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+    .seek-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #a855f7, #e879f9, #38bdf8);
+      box-shadow: 0 0 10px rgba(232, 121, 249, 0.85);
+    }
+    input.seek-slider {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      z-index: 6;
+      flex-shrink: 0;
+      order: 3;
+    }
+    button.pause-btn {
+      background: rgba(30, 41, 59, 0.88);
+      color: #e9d5ff;
+      border: 1.5px solid #c084fc;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(147, 51, 234, 0.35);
+    }
+    button.pick-btn {
+      background: linear-gradient(135deg, #0d9488, #0f766e);
+      color: #fff;
+      border: 1.5px solid #5eead4;
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(13, 148, 136, 0.55);
+    }
+    button.fs-btn {
+      background: rgba(15, 23, 42, 0.9);
+      color: #7dd3fc;
+      border: 1.5px solid #38bdf8;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.3);
+    }
+    button.mode-btn {
+      background: rgba(30, 27, 75, 0.9);
+      color: #fde68a;
+      border: 1.5px solid #fbbf24;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(251, 191, 36, 0.25);
+    }
+    button.mic-btn {
+      background: rgba(15, 23, 42, 0.9);
+      color: #f9a8d4;
+      border: 1.5px solid #f472b6;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(244, 114, 182, 0.25);
+    }
+    button.mic-btn.active {
+      background: linear-gradient(135deg, #db2777, #9333ea);
+      color: #fff;
+      border-color: #fbcfe8;
+      box-shadow: 0 0 20px rgba(244, 114, 182, 0.7);
+    }
+    input[type="file"] { display: none; }
+
+    /* Mode layar miring / landscape */
+    @media (orientation: landscape) and (max-height: 540px) {
+      body {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr;
+        grid-template-areas: "left rightPanel";
+        align-items: center;
+        justify-items: center;
+        padding: 10px calc(18px + env(safe-area-inset-right)) 10px calc(18px + env(safe-area-inset-left));
+        gap: 0 16px;
+      }
+      .stage {
+        grid-area: left;
+        margin-top: 0;
+        width: 100%;
+        max-width: 340px;
+        height: 100%;
+        max-height: 250px;
+      }
+      .top-bar {
+        max-width: 100%;
+        padding: 0 8px;
+      }
+      .bottom-stack {
+        grid-area: rightPanel;
+        width: 100%;
+        height: 100%;
+        justify-content: space-between;
+        padding: 4px 0;
+      }
+      #mountainCanvas {
+        max-width: 100%;
+        height: 82px;
+        margin-bottom: 0;
+        order: 1;
+      }
+      .time-row {
+        max-width: 260px;
+        margin-bottom: 0;
+        order: 2;
+      }
+      .controls {
+        margin-bottom: 0;
+        order: 3;
+      }
+      button.pick-btn, button.pause-btn, button.fs-btn, button.mode-btn, button.mic-btn {
+        padding: 6px 10px;
+        font-size: 0.74rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <h1>YOYO BEAT EYES & HEADSET</h1>
+    <div class="status" id="status">Tekan Pilih Lagu atau Mic buat lihat visualizer-nya</div>
+    <div class="meter-wrap"><div class="meter-fill" id="meter"></div></div>
+  </div>
+
+  <div class="stage">
+    <div class="glow-bg" id="glowBg"></div>
+    <div class="avatar-group" id="avatarGroup">
+      <div class="spark s1" id="spark1"></div>
+      <div class="spark s2" id="spark2"></div>
+      <div class="spark s3" id="spark3"></div>
+      <div class="spark s4" id="spark4"></div>
+
+      <div class="note n1" id="note1">♪</div>
+      <div class="note n2" id="note2">♫</div>
+      <div class="note n3" id="note3">♪</div>
+      <div class="note n4" id="note4">♬</div>
+
+      <div class="arm left" id="armL"></div>
+      <div class="arm right" id="armR"></div>
+      <div class="cup left" id="cupL"><span class="gimbal-lens"></span></div>
+      <div class="eyes" id="eyes">
+        <div class="eye" id="eyeL"></div>
+        <div class="eye" id="eyeR"></div>
+      </div>
+      <div class="cup right" id="cupR"><span class="gimbal-lens"></span></div>
+    </div>
+  </div>
+
+  <div class="bottom-stack">
+    <canvas id="mountainCanvas"></canvas>
+
+    <div class="time-row">
+      <span class="time-label" id="curTime">0:00</span>
+      <div class="seek-wrap">
+        <div class="seek-track"><div class="seek-fill" id="seekFill"></div></div>
+        <input class="seek-slider" id="seekSlider" type="range" min="0" max="100" value="0" step="0.1" aria-label="Geser posisi lagu" />
+      </div>
+      <span class="time-label" id="durTime">0:00</span>
+    </div>
+
+    <div class="controls">
+      <button class="pause-btn" id="pauseBtn" type="button">Jeda</button>
+      <button class="pick-btn" id="pickBtn" type="button">Pilih Lagu</button>
+      <button class="mic-btn" id="micBtn" type="button">Mic: Mati</button>
+      <button class="mode-btn" id="simBtn" type="button">Simulasi: Mati</button>
+      <button class="mode-btn" id="modeBtn" type="button">Ekspresi: Otomatis</button>
+      <button class="mode-btn" id="themeBtn" type="button">Warna: Biru-Ungu</button>
+      <button class="fs-btn" id="fsBtn" type="button">Layar Penuh</button>
+      <input type="file" id="fileInput" accept="audio/*,video/*" />
+    </div>
+  </div>
+
+  <audio id="player" style="display:none;"></audio>
+
+  <script>
+// @ts-nocheck
+    const avatarGroup = document.getElementById("avatarGroup");
+    const eyes = document.getElementById("eyes");
+    const eyeL = document.getElementById("eyeL");
+    const eyeR = document.getElementById("eyeR");
+    const cupL = document.getElementById("cupL");
+    const cupR = document.getElementById("cupR");
+    const glowBg = document.getElementById("glowBg");
+    const notes = [
+      document.getElementById("note1"),
+      document.getElementById("note2"),
+      document.getElementById("note3"),
+      document.getElementById("note4")
+    ];
+    const sparks = [
+      document.getElementById("spark1"),
+      document.getElementById("spark2"),
+      document.getElementById("spark3"),
+      document.getElementById("spark4")
+    ];
+    const statusEl = document.getElementById("status");
+    const meterEl = document.getElementById("meter");
+    const pickBtn = document.getElementById("pickBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const micBtn = document.getElementById("micBtn");
+    const simBtn = document.getElementById("simBtn");
+    const modeBtn = document.getElementById("modeBtn");
+    const fsBtn = document.getElementById("fsBtn");
+
+    const EXPRESSION_MODES = [
+      { id: "auto", label: "Ekspresi: Otomatis" },
+      { id: "chill", label: "Ekspresi: Santai" },
+      { id: "hype", label: "Ekspresi: Hype" },
+      { id: "focus", label: "Ekspresi: Fokus" }
+    ];
+    let exprModeIdx = 0;
+
+    modeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      keepScreenAwake();
+      exprModeIdx = (exprModeIdx + 1) % EXPRESSION_MODES.length;
+      modeBtn.textContent = EXPRESSION_MODES[exprModeIdx].label;
+      if (EXPRESSION_MODES[exprModeIdx].id === "hype") {
+        squintAmt = 0.7;
+        vCup += 7;
+      } else if (EXPRESSION_MODES[exprModeIdx].id === "chill") {
+        squintAmt = 0.55;
+      }
+    });
+
+    const themeBtn = document.getElementById("themeBtn");
+    const COLOR_THEMES = [
+      {
+        label: "Warna: Biru-Ungu",
+        eyeBg: "radial-gradient(circle at 38% 30%, #ffffff 0%, #e0f2fe 32%, #38bdf8 70%, #0284c7 100%)",
+        glow: "radial-gradient(circle, rgba(56, 189, 248, 0.55), rgba(168, 85, 247, 0.3), rgba(244, 114, 182, 0.18), transparent 72%)"
+      },
+      {
+        label: "Warna: Neon Pink",
+        eyeBg: "radial-gradient(circle at 38% 30%, #ffffff 0%, #fce7f3 32%, #f472b6 70%, #db2777 100%)",
+        glow: "radial-gradient(circle, rgba(244, 114, 182, 0.58), rgba(192, 38, 211, 0.32), rgba(56, 189, 248, 0.18), transparent 72%)"
+      },
+      {
+        label: "Warna: Emas-Hijau",
+        eyeBg: "radial-gradient(circle at 38% 30%, #ffffff 0%, #fef9c3 32%, #facc15 70%, #10b981 100%)",
+        glow: "radial-gradient(circle, rgba(250, 204, 21, 0.52), rgba(16, 185, 129, 0.32), rgba(56, 189, 248, 0.16), transparent 72%)"
+      }
+    ];
+    let themeIdx = 0;
+
+    themeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      keepScreenAwake();
+      themeIdx = (themeIdx + 1) % COLOR_THEMES.length;
+      const t = COLOR_THEMES[themeIdx];
+      themeBtn.textContent = t.label;
+      eyeL.style.background = t.eyeBg;
+      eyeR.style.background = t.eyeBg;
+      glowBg.style.background = t.glow;
+      vCup += 6;
+    });
+
+    const fileInput = document.getElementById("fileInput");
+    const player = document.getElementById("player");
+    const mountainCanvas = document.getElementById("mountainCanvas");
+    const mCtx = mountainCanvas.getContext("2d");
+    const curTimeEl = document.getElementById("curTime");
+    const durTimeEl = document.getElementById("durTime");
+    const seekFillEl = document.getElementById("seekFill");
+    const seekSlider = document.getElementById("seekSlider");
+
+    let audioCtx, analyser, dataArray, sourceNode;
+    let micStream = null, micSourceNode = null, isMicOn = false;
+    let isSimOn = false, simPhase = 0;
+    let isRunning = false;
+    let isSeeking = false;
+    let prevBass = 0;
+    let beatCooldown = 0;
+    let beatStep = 0;
+    let dir = 1;
+
+    let groupX = 0, vx = 0;
+    let groupY = 0, vy = 0;
+    let groupTilt = 0, vTilt = 0;
+    let cupPulse = 0, vCup = 0;
+    let squintAmt = 0;
+    let noteLife = [0, 0, 0, 0];
+    let sparkLife = [0, 0, 0, 0];
+    let noteIdx = 0;
+    let lookX = 0, lookY = 0;
+    let touchLookX = 0, touchLookY = 0;
+    let touchTimer = 0;
+    let dancePhase = 0;
+    let chillPhase = 0;
+    let framesSinceBeat = 999;
+
+    const NUM_BARS = 84;
+    const barHeights = new Float32Array(NUM_BARS);
+    let mountainShock = 0;
+    let canvasW = 360;
+    let canvasH = 118;
+
+    // =========================================================================
+    // ANTI-MATI LAYAR MULTI-LAPIS (Wake Lock + NoSleep WAV Loop)
+    // =========================================================================
+    let wakeLockSentinel = null;
+    let nosleepAudio = null;
+    let nosleepUrl = null;
+    let isAppActive = true;
+
+    function createSilentWavBlobUrl() {
+      const sampleRate = 8000;
+      const numSamples = sampleRate * 1;
+      const buffer = new ArrayBuffer(44 + numSamples);
+      const view = new DataView(buffer);
+
+      function writeString(offset, str) {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      }
+
+      writeString(0, "RIFF");
+      view.setUint32(4, 36 + numSamples, true);
+      writeString(8, "WAVE");
+      writeString(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate, true);
+      view.setUint16(32, 1, true);
+      view.setUint16(34, 8, true);
+      writeString(36, "data");
+      view.setUint32(40, numSamples, true);
+
+      for (let i = 0; i < numSamples; i++) {
+        view.setUint8(44 + i, 128);
+      }
+
+      const blob = new Blob([buffer], { type: "audio/wav" });
+      return URL.createObjectURL(blob);
+    }
+
+    function ensureSilentAudioLoop() {
+      try {
+        if (!nosleepUrl) {
+          nosleepUrl = createSilentWavBlobUrl();
+        }
+        if (!nosleepAudio) {
+          nosleepAudio = new Audio(nosleepUrl);
+          nosleepAudio.loop = true;
+          nosleepAudio.volume = 0.01;
+          nosleepAudio.setAttribute("playsinline", "");
+        }
+        if (nosleepAudio.paused) {
+          const p = nosleepAudio.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    async function acquireWakeLock() {
+      try {
+        if ("wakeLock" in navigator && typeof navigator.wakeLock.request === "function") {
+          if (!wakeLockSentinel || wakeLockSentinel.released) {
+            wakeLockSentinel = await navigator.wakeLock.request("screen");
+            wakeLockSentinel.addEventListener("release", () => {
+              wakeLockSentinel = null;
+            });
+          }
+        }
+      } catch (_) {}
+    }
+
+    function keepScreenAwake() {
+      acquireWakeLock();
+      ensureSilentAudioLoop();
+    }
+
+    setInterval(() => {
+      if (document.visibilityState === "visible") {
+        acquireWakeLock();
+        if (nosleepAudio && nosleepAudio.paused) {
+          ensureSilentAudioLoop();
+        }
+      }
+    }, 15000);
+
+    document.addEventListener("visibilitychange", () => {
+      isAppActive = document.visibilityState === "visible";
+      if (isAppActive) {
+        keepScreenAwake();
+        startLoop();
+      }
+    });
+
+    window.addEventListener("pointerdown", () => {
+      keepScreenAwake();
+      startLoop();
+    }, { passive: true });
+
+    keepScreenAwake();
+
+    // =========================================================================
+    // KONTROL LAYAR PENUH (FULLSCREEN)
+    // =========================================================================
+    async function toggleFullscreen() {
+      keepScreenAwake();
+      try {
+        const el = document.documentElement;
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+        if (!fsEl) {
+          if (el.requestFullscreen) await el.requestFullscreen();
+          else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
+          else if (el.mozRequestFullScreen) await el.mozRequestFullScreen();
+          else if (el.msRequestFullscreen) await el.msRequestFullscreen();
+        } else {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+          else if (document.mozCancelFullScreen) await document.mozCancelFullScreen();
+          else if (document.msExitFullscreen) await document.msExitFullscreen();
+        }
+      } catch (err) {
+        statusEl.textContent = "Layar penuh tidak didukung di mode ini";
+      }
+      syncFullscreenButton();
+      setTimeout(resizeMountainCanvas, 120);
+    }
+
+    function syncFullscreenButton() {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+      const isDisplayFs = window.matchMedia && window.matchMedia("(display-mode: fullscreen)").matches;
+      fsBtn.textContent = (fsEl || isDisplayFs) ? "Keluar Penuh" : "Layar Penuh";
+    }
+
+    fsBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleFullscreen();
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      syncFullscreenButton();
+      resizeMountainCanvas();
+      acquireWakeLock();
+    });
+    document.addEventListener("webkitfullscreenchange", () => {
+      syncFullscreenButton();
+      resizeMountainCanvas();
+      acquireWakeLock();
+    });
+    syncFullscreenButton();
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const total = Math.floor(sec);
+      const mins = Math.floor(total / 60);
+      const secs = total % 60;
+      return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
+    }
+
+    function syncTimeDisplay() {
+      const cur = player.currentTime || 0;
+      const dur = player.duration || 0;
+      curTimeEl.textContent = formatTime(cur);
+      durTimeEl.textContent = formatTime(dur);
+      if (!isSeeking) {
+        const pct = dur > 0 ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0;
+        seekFillEl.style.width = pct + "%";
+        seekSlider.value = String(pct);
+      }
+      pauseBtn.textContent = player.paused ? "Lanjut" : "Jeda";
+    }
+
+    player.addEventListener("timeupdate", syncTimeDisplay);
+    player.addEventListener("loadedmetadata", syncTimeDisplay);
+    player.addEventListener("play", () => {
+      syncTimeDisplay();
+      keepScreenAwake();
+    });
+    player.addEventListener("pause", syncTimeDisplay);
+    player.addEventListener("ended", syncTimeDisplay);
+
+    seekSlider.addEventListener("input", () => {
+      isSeeking = true;
+      const pct = Number(seekSlider.value);
+      seekFillEl.style.width = pct + "%";
+      if (player.duration > 0) {
+        curTimeEl.textContent = formatTime((pct / 100) * player.duration);
+      }
+    });
+
+    seekSlider.addEventListener("change", () => {
+      const pct = Number(seekSlider.value);
+      if (player.duration > 0) {
+        player.currentTime = (pct / 100) * player.duration;
+      }
+      isSeeking = false;
+      syncTimeDisplay();
+    });
+
+    pauseBtn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      keepScreenAwake();
+      if (!player.src) return;
+      try {
+        await setupContext();
+        if (player.paused) {
+          await player.play();
+          startLoop();
+        } else {
+          player.pause();
+        }
+        syncTimeDisplay();
+      } catch (err) {
+        statusEl.textContent = "Gagal ubah putaran: " + (err.message || err);
+      }
+    });
+
+    function isLandscapeSplit() {
+      return window.innerWidth > window.innerHeight && window.innerHeight <= 540;
+    }
+
+    function resizeMountainCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = mountainCanvas.getBoundingClientRect();
+      canvasW = Math.max(180, Math.floor(rect.width || (isLandscapeSplit() ? window.innerWidth * 0.46 : Math.min(window.innerWidth - 32, 420))));
+      canvasH = Math.max(60, Math.floor(rect.height || (isLandscapeSplit() ? 82 : 118)));
+      mountainCanvas.width = Math.floor(canvasW * dpr);
+      mountainCanvas.height = Math.floor(canvasH * dpr);
+      mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeMountainCanvas();
+    window.addEventListener("resize", resizeMountainCanvas);
+
+    pickBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      keepScreenAwake();
+      fileInput.click();
+    });
+
+    function updateLook(clientX, clientY) {
+      const rect = avatarGroup.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      touchLookX = Math.max(-1, Math.min(1, (clientX - cx) / 140));
+      touchLookY = Math.max(-1, Math.min(1, (clientY - cy) / 140));
+      touchTimer = 30;
+      startLoop();
+    }
+
+    window.addEventListener("pointermove", (e) => updateLook(e.clientX, e.clientY));
+    window.addEventListener("pointerdown", (e) => updateLook(e.clientX, e.clientY));
+    window.addEventListener("pointerup", () => {
+      touchTimer = 12;
+    });
+
+    async function setupContext() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) throw new Error("Browser tidak mendukung Web Audio API");
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        dataArray = new Uint8Array(analyser.frequencyBinCount);
+      }
+      if (audioCtx.state === "suspended") await audioCtx.resume();
+    }
+
+    function startLoop() {
+      if (!isRunning) {
+        isRunning = true;
+        requestAnimationFrame(loop);
+      }
+    }
+
+    async function toggleMic() {
+      keepScreenAwake();
+      if (!isMicOn) {
+        try {
+          await setupContext();
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error("Browser tidak mendukung mikrofon");
+          }
+          micStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false
+            }
+          });
+          micSourceNode = audioCtx.createMediaStreamSource(micStream);
+          micSourceNode.connect(analyser);
+          isMicOn = true;
+          micBtn.textContent = "Mic: Nyala";
+          micBtn.classList.add("active");
+          statusEl.textContent = "Mikrofon aktif — mendengar suara sekitar";
+          startLoop();
+        } catch (err) {
+          isSimOn = true;
+          simBtn.textContent = "Simulasi: Nyala";
+          statusEl.textContent = "Mic diblokir (" + (err.message || err) + ") — Simulasi suara aktif";
+          startLoop();
+        }
+      } else {
+        if (micSourceNode) {
+          try { micSourceNode.disconnect(); } catch (_) {}
+          micSourceNode = null;
+        }
+        if (micStream) {
+          micStream.getTracks().forEach((t) => t.stop());
+          micStream = null;
+        }
+        isMicOn = false;
+        micBtn.textContent = "Mic: Mati";
+        micBtn.classList.remove("active");
+        if (player.paused) {
+          statusEl.textContent = "Mikrofon dimatikan";
+        }
+      }
+    }
+
+    micBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleMic();
+    });
+
+    simBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      keepScreenAwake();
+      isSimOn = !isSimOn;
+      simBtn.textContent = isSimOn ? "Simulasi: Nyala" : "Simulasi: Mati";
+      statusEl.textContent = isSimOn
+        ? "Mode simulasi aktif — gerak mata & suara tetap jalan"
+        : "Mode simulasi dimatikan";
+      startLoop();
+    });
+
+    fileInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        await setupContext();
+        keepScreenAwake();
+        const url = URL.createObjectURL(file);
+        player.src = url;
+        if (!sourceNode) {
+          sourceNode = audioCtx.createMediaElementSource(player);
+          sourceNode.connect(analyser);
+          sourceNode.connect(audioCtx.destination);
+        }
+        await player.play();
+        statusEl.textContent = "Memutar: " + file.name;
+        syncTimeDisplay();
+        startLoop();
+      } catch (err) {
+        statusEl.textContent = "Gagal memutar lagu: " + (err.message || err);
+      }
+    });
+
+    function spawnParticles() {
+      noteLife[noteIdx] = 1.0;
+      sparkLife[noteIdx] = 1.0;
+      const nextIdx = (noteIdx + 1) % notes.length;
+      sparkLife[nextIdx] = 0.85;
+      noteIdx = nextIdx;
+    }
+
+    function onBeat(power) {
+      beatStep++;
+      dir *= -1;
+      framesSinceBeat = 0;
+      mountainShock = Math.min(1.5, mountainShock + 0.85 * power);
+      const mode = beatStep % 3;
+
+      if (mode === 1) {
+        vx += dir * 9.5 * power;
+        vTilt += dir * 8.5 * power;
+        vy -= 7.5 * power;
+      } else if (mode === 2) {
+        vy -= 9.5 * power;
+        vTilt -= dir * 6.0 * power;
+        squintAmt = 1.0;
+      } else {
+        vx -= dir * 9.5 * power;
+        vTilt += dir * 8.0 * power;
+        squintAmt = 0.85;
+      }
+
+      vCup += 12.0 * power;
+      spawnParticles();
+    }
+
+    function stepSpring(val, vel, target, k, damp) {
+      const force = (target - val) * k;
+      vel = (vel + force) * damp;
+      val += vel;
+      return [val, vel];
+    }
+
+    function drawBassMountains(bass, vocal) {
+      const w = canvasW;
+      const h = canvasH;
+      const isSplit = isLandscapeSplit();
+      const baseline = Math.floor(h * (isSplit ? 0.78 : 0.76));
+      const maxUp = baseline - 3;
+      const maxDown = h - baseline - 3;
+      const sizeScale = isSplit ? 0.54 : 0.68;
+      mCtx.clearRect(0, 0, w, h);
+
+      mountainShock *= 0.84;
+
+      const padX = w * 0.08;
+      const usableW = w - padX * 2;
+      const slotW = usableW / NUM_BARS;
+      const barW = Math.max(1.5, slotW * 0.56);
+
+      mCtx.save();
+      const lineGrad = mCtx.createLinearGradient(padX, baseline, w - padX, baseline);
+      lineGrad.addColorStop(0, "rgba(192, 132, 252, 0.12)");
+      lineGrad.addColorStop(0.25, "rgba(233, 213, 255, 0.75)");
+      lineGrad.addColorStop(0.5, "rgba(255, 255, 255, 0.95)");
+      lineGrad.addColorStop(0.75, "rgba(233, 213, 255, 0.75)");
+      lineGrad.addColorStop(1, "rgba(192, 132, 252, 0.12)");
+      mCtx.strokeStyle = lineGrad;
+      mCtx.lineWidth = 1.3;
+      mCtx.beginPath();
+      mCtx.moveTo(padX, baseline);
+      mCtx.lineTo(w - padX, baseline);
+      mCtx.stroke();
+      mCtx.restore();
+
+      for (let i = 0; i < NUM_BARS; i++) {
+        const u = i / (NUM_BARS - 1);
+        const peak1 = Math.exp(-Math.pow((u - 0.34) / 0.14, 2));
+        const peak2 = 0.62 * Math.exp(-Math.pow((u - 0.58) / 0.12, 2));
+        const peak3 = 0.32 * Math.exp(-Math.pow((u - 0.76) / 0.10, 2));
+        const shapeEnv = Math.min(1.15, peak1 + peak2 + peak3 + 0.03);
+
+        const binIndex = Math.min(60, Math.floor(u * 42));
+        const freqVal = dataArray ? (dataArray[binIndex] / 255) : 0;
+        const microSpike = 0.58 + 0.42 * Math.abs(Math.sin(i * 1.37 + u * 9.0));
+
+        const energy = (freqVal * 0.8 + bass * 0.95 + mountainShock * 0.42 + vocal * 0.22);
+        const targetH = Math.max(2, energy * shapeEnv * microSpike * maxUp * sizeScale);
+
+        if (targetH > barHeights[i]) {
+          barHeights[i] += (targetH - barHeights[i]) * 0.68;
+        } else {
+          barHeights[i] += (targetH - barHeights[i]) * 0.22;
+        }
+
+        const bh = Math.min(maxUp, barHeights[i]);
+        const rx = padX + i * slotW + (slotW - barW) * 0.5;
+
+        const gradUp = mCtx.createLinearGradient(0, baseline - bh, 0, baseline);
+        gradUp.addColorStop(0, "rgba(255, 255, 255, 0.98)");
+        gradUp.addColorStop(0.45, "rgba(233, 213, 255, 0.92)");
+        gradUp.addColorStop(1, "rgba(168, 85, 247, 0.78)");
+
+        mCtx.save();
+        mCtx.fillStyle = gradUp;
+        mCtx.shadowColor = "rgba(192, 132, 252, 0.85)";
+        mCtx.shadowBlur = bh > 10 ? 10 : 3;
+        mCtx.fillRect(rx, baseline - bh, barW, bh);
+        mCtx.restore();
+
+        const refH = Math.min(maxDown, bh * 0.32);
+        if (refH > 1.5) {
+          const gradRef = mCtx.createLinearGradient(0, baseline, 0, baseline + refH);
+          gradRef.addColorStop(0, "rgba(216, 180, 254, 0.52)");
+          gradRef.addColorStop(1, "rgba(147, 51, 234, 0.0)");
+          mCtx.fillStyle = gradRef;
+          mCtx.fillRect(rx, baseline + 1, barW, refH);
+        }
+      }
+    }
+
+    function loop() {
+      let bass = 0;
+      let vocal = 0;
+      const isMediaPlaying = !!(player && !player.paused && player.currentTime > 0);
+      const isPlaying = isMediaPlaying || isMicOn || isSimOn;
+
+      if (isSimOn && !analyser) {
+        simPhase += 0.08;
+        const pulse = Math.max(0, Math.sin(simPhase));
+        const spike = (Math.sin(simPhase * 2.7) > 0.78) ? 0.55 : 0;
+        bass = Math.min(0.85, pulse * 0.32 + spike);
+        vocal = Math.min(0.8, 0.18 + Math.abs(Math.cos(simPhase * 1.3)) * 0.35);
+        meterEl.style.width = Math.min(100, Math.round(Math.max(bass, vocal * 0.85) * 220)) + "%";
+      }
+
+      if (analyser) {
+        analyser.getByteFrequencyData(dataArray);
+        let bassSum = 0;
+        const bassBins = 16;
+        for (let i = 0; i < bassBins; i++) bassSum += dataArray[i];
+        bass = bassSum / (bassBins * 255);
+
+        let vocalSum = 0;
+        const vocalStart = 18;
+        const vocalEnd = 56;
+        for (let i = vocalStart; i < vocalEnd; i++) vocalSum += dataArray[i];
+        vocal = vocalSum / ((vocalEnd - vocalStart) * 255);
+
+        meterEl.style.width = Math.min(100, Math.round(Math.max(bass, vocal * 0.85) * 220)) + "%";
+      }
+
+      if (beatCooldown > 0) beatCooldown--;
+      framesSinceBeat++;
+
+      const bassJump = bass - prevBass;
+      if (bass > 0.11 && bassJump > 0.022 && beatCooldown === 0) {
+        const power = Math.min(1.5, 0.75 + bass * 2.3);
+        onBeat(power);
+        beatCooldown = 6;
+      }
+      prevBass = bass;
+
+      drawBassMountains(bass, vocal);
+
+      const activeMode = EXPRESSION_MODES[exprModeIdx].id;
+      const autoSmoothVocal = isPlaying && framesSinceBeat > 22 && bass < 0.14;
+      const isSmoothVocal =
+        activeMode === "chill" ? (isPlaying || vocal > 0.05) :
+        activeMode === "hype" ? false :
+        activeMode === "focus" ? false :
+        autoSmoothVocal;
+      let chillBlink = false;
+
+      if (touchTimer > 0) {
+        touchTimer--;
+      } else {
+        touchLookX *= 0.9;
+        touchLookY *= 0.9;
+      }
+
+      let targetX = 0;
+      let targetY = 0;
+
+      if (activeMode === "focus") {
+        chillPhase += 0.02 + vocal * 0.02;
+        const focusWave = Math.sin(chillPhase);
+        chillBlink = Math.cos(chillPhase * 1.6) > 0.94;
+        targetX = Math.max(-1, Math.min(1, focusWave * 0.25 + touchLookX * 0.85));
+        targetY = Math.max(-1, Math.min(1, -0.08 + touchLookY * 0.75));
+      } else if (isSmoothVocal) {
+        chillPhase += (activeMode === "chill" ? 0.026 : 0.032) + vocal * 0.035;
+        const sway = Math.sin(chillPhase);
+        const dirVel = Math.cos(chillPhase);
+
+        if (activeMode === "chill") {
+          chillBlink = sway > 0.25 || (vocal > 0.16 && dirVel > 0.35);
+        } else {
+          chillBlink = dirVel > 0.2 || sway > 0.35;
+        }
+
+        targetX = Math.max(-1, Math.min(1, sway * 0.78 + touchLookX * 0.6));
+        targetY = Math.max(-1, Math.min(1, Math.abs(sway) * 0.16 + touchLookY * 0.5));
+
+        if (vocal > 0.12 && Math.floor(chillPhase * 2) % 4 === 0 && Math.random() < 0.06) {
+          noteLife[noteIdx] = 0.85;
+          noteIdx = (noteIdx + 1) % notes.length;
+        }
+      } else {
+        const hypeMult = activeMode === "hype" ? 1.45 : 1.0;
+        const rhythmSpeed = isSimOn ? 0.095 : (isPlaying ? (0.065 + bass * 0.13) : 0.02);
+        dancePhase += rhythmSpeed * hypeMult;
+        chillPhase = dancePhase;
+        const swayAmpX = isSimOn ? 0.88 : (isPlaying ? ((0.72 + bass * 0.6) * hypeMult) : 0.3);
+        const swayAmpY = isSimOn ? 0.36 : (isPlaying ? ((0.28 + bass * 0.35) * hypeMult) : 0.14);
+        const autoLookX = Math.sin(dancePhase) * swayAmpX;
+        const autoLookY = Math.sin(dancePhase * 2) * swayAmpY;
+        targetX = Math.max(-1, Math.min(1, autoLookX + touchLookX * 0.75));
+        targetY = Math.max(-1, Math.min(1, autoLookY + touchLookY * 0.65));
+      }
+
+      lookX += (targetX - lookX) * (isSmoothVocal ? 0.11 : activeMode === "focus" ? 0.14 : 0.22);
+      lookY += (targetY - lookY) * (isSmoothVocal ? 0.11 : activeMode === "focus" ? 0.14 : 0.22);
+
+      const bassScale =
+        activeMode === "chill" ? 0.22 :
+        activeMode === "hype" ? 1.3 :
+        activeMode === "focus" ? 0.45 :
+        (isSmoothVocal ? 0.25 : 1.0);
+      const effectiveBass = bass * bassScale;
+      const bassBounceY = -effectiveBass * 24;
+      const swayRangeX = (isSimOn || isMediaPlaying) ? 42 : 28;
+      const tiltRange = (isSimOn || isMediaPlaying) ? 22 : 15;
+      [groupX, vx] = stepSpring(groupX, vx, lookX * (isSmoothVocal ? 34 : swayRangeX), isSmoothVocal ? 0.08 : 0.15, isSmoothVocal ? 0.86 : 0.79);
+      [groupY, vy] = stepSpring(groupY, vy, lookY * 15 + bassBounceY, isSmoothVocal ? 0.09 : 0.16, isSmoothVocal ? 0.85 : 0.76);
+      [groupTilt, vTilt] = stepSpring(groupTilt, vTilt, lookX * (isSmoothVocal ? 18 : tiltRange), isSmoothVocal ? 0.08 : 0.15, isSmoothVocal ? 0.86 : 0.79);
+      [cupPulse, vCup] = stepSpring(cupPulse, vCup, effectiveBass * 16, 0.15, 0.78);
+      squintAmt *= 0.84;
+
+      const scaleBeat = 1 + effectiveBass * 0.12;
+      avatarGroup.style.transform = `translate3d(${groupX.toFixed(1)}px, ${groupY.toFixed(1)}px, 0) rotate(${groupTilt.toFixed(1)}deg) scale(${scaleBeat.toFixed(3)})`;
+
+      const cupOffset = Math.max(0, cupPulse * 0.55);
+      const gimbalPan = lookX * (activeMode === "hype" ? 12 : 7);
+      cupL.style.transform = `translate3d(${(-cupOffset).toFixed(1)}px, ${(-cupOffset * 0.25).toFixed(1)}px, 0) rotate(${(-4 - cupOffset * 0.35 + gimbalPan).toFixed(1)}deg)`;
+      cupR.style.transform = `translate3d(${cupOffset.toFixed(1)}px, ${(-cupOffset * 0.25).toFixed(1)}px, 0) rotate(${(4 + cupOffset * 0.35 + gimbalPan).toFixed(1)}deg)`;
+
+      eyes.style.transform = `translate(${(lookX * 15).toFixed(1)}px, ${(lookY * 10).toFixed(1)}px)`;
+      const isClosed = chillBlink || (activeMode !== "focus" && squintAmt > 0.42);
+      eyeL.style.height = isClosed ? "10px" : `${Math.round(52 + effectiveBass * 18)}px`;
+      eyeR.style.height = isClosed ? "10px" : `${Math.round(52 + effectiveBass * 18)}px`;
+      eyeL.style.width = isClosed ? "40px" : `${Math.round(35 + effectiveBass * 10)}px`;
+      eyeR.style.width = isClosed ? "40px" : `${Math.round(35 + effectiveBass * 10)}px`;
+
+      const glowSpread = Math.round(30 + Math.max(effectiveBass, vocal * 0.35) * 52);
+      eyeL.style.boxShadow = `0 0 ${glowSpread}px #38bdf8, 0 0 ${glowSpread + 28}px rgba(99, 102, 241, 0.95), 0 0 ${glowSpread + 56}px rgba(56, 189, 248, 0.7)`;
+      eyeR.style.boxShadow = `0 0 ${glowSpread}px #38bdf8, 0 0 ${glowSpread + 28}px rgba(99, 102, 241, 0.95), 0 0 ${glowSpread + 56}px rgba(56, 189, 248, 0.7)`;
+
+      glowBg.style.transform = `scale(${(1.12 + Math.max(effectiveBass, vocal * 0.3) * 0.75).toFixed(2)})`;
+      glowBg.style.opacity = Math.min(1, 0.52 + Math.max(effectiveBass, vocal * 0.3) * 1.35).toFixed(2);
+
+      for (let i = 0; i < notes.length; i++) {
+        if (noteLife[i] > 0) {
+          noteLife[i] -= 0.022 + effectiveBass * 0.015;
+          const life = Math.max(0, noteLife[i]);
+          const rise = (1 - life) * 34;
+          const driftX = (i % 2 === 0 ? -1 : 1) * (1 - life) * 18;
+          const noteScale = 0.95 + (1 - life) * 0.55 + effectiveBass * 0.25;
+          notes[i].style.opacity = Math.min(1, life * 1.65).toFixed(2);
+          notes[i].style.transform = `translate3d(${driftX.toFixed(1)}px, ${(-rise).toFixed(1)}px, 0) scale(${noteScale.toFixed(2)})`;
+        } else {
+          notes[i].style.opacity = "0";
+        }
+      }
+
+      for (let i = 0; i < sparks.length; i++) {
+        if (sparkLife[i] > 0) {
+          sparkLife[i] -= 0.032 + effectiveBass * 0.02;
+          const life = Math.max(0, sparkLife[i]);
+          const outX = (i < 2 ? -1 : 1) * (1 - life) * 26;
+          const outY = -(1 - life) * 24;
+          sparks[i].style.opacity = Math.min(1, life * 1.6).toFixed(2);
+          sparks[i].style.transform = `translate3d(${outX.toFixed(1)}px, ${outY.toFixed(1)}px, 0) scale(${(0.6 + life * 0.9 + effectiveBass * 0.5).toFixed(2)})`;
+        } else {
+          sparks[i].style.opacity = "0";
+        }
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    startLoop();
+  </script>
+</body>
+</html>
